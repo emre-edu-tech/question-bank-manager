@@ -48,6 +48,7 @@ def register_seed_command(app):
                 choice_c="Yazıcı",
                 choice_d="Hoparlör",
                 correct_choice="B",
+                explanation="Çünkü klavye, bilgisayara harf ve komut gönderen bir girdi birimidir; monitör, yazıcı ve hoparlör ise çıktı verir.",
             ),
             Question(
                 topic_id=donanim.id,
@@ -58,6 +59,7 @@ def register_seed_command(app):
                 choice_c="İşlemci (CPU)",
                 choice_d="Ekran kartı",
                 correct_choice="C",
+                explanation="Çünkü işlemci (CPU), tüm hesaplamaları yapan ve komutları yürüten ana birimdir.",
             ),
             Question(
                 topic_id=donanim.id,
@@ -68,6 +70,7 @@ def register_seed_command(app):
                 choice_c="Mikrofon",
                 choice_d="Yazıcı",
                 correct_choice="D",
+                explanation="Çünkü yazıcı, bilgisayardaki bilgiyi kâğıda aktaran bir çıktı birimidir; fare, tarayıcı ve mikrofon girdi sağlar.",
             ),
             Question(
                 topic_id=guvenlik.id,
@@ -78,6 +81,7 @@ def register_seed_command(app):
                 choice_c="Doğum tarihini kullanmak",
                 choice_d="İsmini parola olarak kullanmak",
                 correct_choice="B",
+                explanation="Çünkü harf, rakam ve sembol karışımı parolanın tahmin edilmesini çok zorlaştırır.",
             ),
             Question(
                 topic_id=guvenlik.id,
@@ -88,6 +92,7 @@ def register_seed_command(app):
                 choice_c="Bir büyüğe danışılmalı ve silinmeli",
                 choice_d="Arkadaşlara iletilmeli",
                 correct_choice="C",
+                explanation="Çünkü böyle e-postalar genellikle dolandırıcılık amaçlıdır; kişisel bilgi paylaşmadan önce bir büyüğe danışmak en güvenlisidir.",
             ),
             Question(
                 topic_id=guvenlik.id,
@@ -98,6 +103,7 @@ def register_seed_command(app):
                 choice_c="Her sitede aynı basit şifreyi kullanmak",
                 choice_d="Kişisel fotoğrafları herkese açık paylaşmak",
                 correct_choice="B",
+                explanation="Çünkü şifrelerini kimseyle paylaşmamak, hesaplarının başkaları tarafından açılmasını önler.",
             ),
             Question(
                 topic_id=yazilim.id,
@@ -108,6 +114,7 @@ def register_seed_command(app):
                 choice_c="Windows",
                 choice_d="Paint",
                 correct_choice="C",
+                explanation="Çünkü Windows, bilgisayarın donanımını yöneten ve diğer uygulamaların üzerinde çalıştığı bir işletim sistemidir.",
             ),
             Question(
                 topic_id=yazilim.id,
@@ -118,6 +125,7 @@ def register_seed_command(app):
                 choice_c="Sunu programı",
                 choice_d="Web tarayıcısı",
                 correct_choice="A",
+                explanation="Çünkü metin yazmak ve düzenlemek için kullanılan uygulamalara kelime işlemci denir.",
             ),
             Question(
                 topic_id=yazilim.id,
@@ -128,6 +136,7 @@ def register_seed_command(app):
                 choice_c="Firefox",
                 choice_d="Excel",
                 correct_choice="C",
+                explanation="Çünkü Firefox, internet sayfalarını görüntülemek için kullanılan bir web tarayıcısıdır.",
             ),
         ]
         db.session.add_all(questions)

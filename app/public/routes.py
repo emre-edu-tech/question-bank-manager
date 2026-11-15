@@ -210,6 +210,7 @@ def answer_question(slug):
     return jsonify({
         "is_correct": is_correct,
         "correct_choice": question.correct_choice,
+        "explanation": question.explanation,  # null when the question has none
         "lives_remaining": attempt.lives_remaining,
         "xp_awarded": xp_awarded,
         "speed_bonus": speed_bonus,
@@ -246,6 +247,20 @@ def finish_attempt(slug):
     newly_awarded = check_and_award_badges(student, attempt)
     db.session.commit()
 
+    answers = (
+        QuizAttemptAnswer.query.filter_by(attempt_id=attempt.id)
+        .order_by(QuizAttemptAnswer.id)
+        .all()
+    )
+    answered_question_ids = {a.question_id for a in answers}
+    # Unanswered questions (game over) have no answer rows; synthesize their
+    # review entries so the review covers every question in the quiz.
+    unanswered = [
+        qq.question
+        for qq in attempt.quiz.quiz_questions
+        if qq.question_id not in answered_question_ids
+    ]
+
     return jsonify({
         "score": attempt.score,
         "total": attempt.total_questions,
@@ -257,5 +272,26 @@ def finish_attempt(slug):
         "new_badges": [
             {"code": b.code, "name": b.name, "description": b.description}
             for b in newly_awarded
+        ],
+        "review": [
+            {
+                "question_id": a.question_id,
+                "question_text": a.question.text,
+                "selected_choice": a.selected_choice,   # may be null (game over)
+                "correct_choice": a.question.correct_choice,
+                "is_correct": a.is_correct,
+                "explanation": a.question.explanation,
+            }
+            for a in answers
+        ] + [
+            {
+                "question_id": q.id,
+                "question_text": q.text,
+                "selected_choice": None,  # never shown as "chosen"
+                "correct_choice": q.correct_choice,
+                "is_correct": False,
+                "explanation": q.explanation,
+            }
+            for q in unanswered
         ],
     })

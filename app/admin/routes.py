@@ -202,6 +202,7 @@ def _validate_question_form(form):
         "choice_c": form.get("choice_c", ""),
         "choice_d": form.get("choice_d", ""),
         "correct_choice": correct_choice,
+        "explanation": form.get("explanation", ""),
     }
     return errors, values, topic
 
@@ -256,6 +257,7 @@ def question_new():
             choice_d=values["choice_d"].strip(),
             correct_choice=values["correct_choice"],
         )
+        question.explanation = values["explanation"].strip() or None
         if image_data is not None:
             data, ext = image_data
             question.image_path = _save_image(data, ext)
@@ -299,6 +301,7 @@ def question_edit(question_id):
         question.choice_c = values["choice_c"].strip()
         question.choice_d = values["choice_d"].strip()
         question.correct_choice = values["correct_choice"]
+        question.explanation = values["explanation"].strip() or None
         if image_data is not None:
             data, ext = image_data
             _delete_image_file(question.image_path)
@@ -317,6 +320,7 @@ def question_edit(question_id):
         "choice_c": question.choice_c,
         "choice_d": question.choice_d,
         "correct_choice": question.correct_choice,
+        "explanation": question.explanation or "",
     }
     return render_template(
         "admin/question_form.html",

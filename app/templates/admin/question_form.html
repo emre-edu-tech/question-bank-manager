@@ -62,6 +62,14 @@
         </fieldset>
 
         <div>
+            <label for="explanation" class="block text-sm font-bold text-gray-900">Doğru cevabın açıklaması (isteğe bağlı)</label>
+            <textarea id="explanation" name="explanation" rows="2"
+                placeholder="Çünkü ..."
+                class="mt-2 w-full rounded-xl border-2 border-gray-200 bg-gray-50 p-3 text-gray-900 focus:border-blue-400 focus:bg-white focus:outline-none">{{ values.get('explanation', '') }}</textarea>
+            <p class="mt-1 text-sm text-gray-500">Kısa bir "çünkü …" cümlesi yazın; öğrenciye cevabı değerlendirildikten sonra gösterilir.</p>
+        </div>
+
+        <div>
             <label for="image" class="block text-sm font-bold text-gray-900">Görsel (isteğe bağlı)</label>
             {% if is_edit and question and question.image_path %}
             <img src="{{ url_for('static', filename=question.image_path) }}" alt="Mevcut soru görseli" class="mt-2 max-h-40 w-auto rounded-xl border">

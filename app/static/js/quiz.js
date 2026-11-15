@@ -11,6 +11,9 @@
   // opacity-60 pointer-events-none
   // bg-yellow-50 border-yellow-400 text-yellow-900 text-yellow-800
   // space-y-2 text-left
+  // bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-3 mt-2
+  // text-sm border-l-4 border-l-red-500 font-bold text-gray-900 mt-1
+  // text-gray-700
 
   function init() {
     var container = document.getElementById("quiz-container");
@@ -172,6 +175,52 @@
         }
         scoreBanner.scrollIntoView({ behavior: "smooth", block: "center" });
       }
+      showReview(data.review);
+    }
+
+    function showReview(entries) {
+      var box = document.getElementById("answer-review");
+      var list = document.getElementById("answer-review-list");
+      if (!box || !list || !entries || entries.length === 0) {
+        return;
+      }
+      entries.forEach(function (entry) {
+        var row = document.createElement("div");
+        row.className = "rounded-lg border-2 border-gray-200 bg-white p-3";
+        var icon = "⏳"; // unanswered (game over): never shown as "chosen"
+        if (entry.selected_choice) {
+          icon = entry.is_correct ? "✅" : "❌";
+          if (!entry.is_correct) {
+            row.classList.add("border-l-4", "border-l-red-500");
+          }
+        }
+        var header = document.createElement("p");
+        header.className = "font-bold text-gray-900";
+        header.textContent = icon + " " + entry.question_text;
+        var detail = document.createElement("p");
+        detail.className = "mt-1 text-sm text-gray-700";
+        if (entry.selected_choice) {
+          detail.textContent =
+            "Senin cevabın: " +
+            entry.selected_choice +
+            " — Doğru cevap: " +
+            entry.correct_choice;
+        } else {
+          detail.textContent =
+            "Cevaplanmadı — Doğru cevap: " + entry.correct_choice;
+        }
+        row.appendChild(header);
+        row.appendChild(detail);
+        if (entry.explanation) {
+          var explanation = document.createElement("p");
+          explanation.className =
+            "bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-3 mt-2 text-sm";
+          explanation.textContent = "💡 Açıklama: " + entry.explanation;
+          row.appendChild(explanation);
+        }
+        list.appendChild(row);
+      });
+      box.classList.remove("hidden");
     }
 
     function showBadges(badges) {
@@ -276,6 +325,16 @@
             data.xp_awarded,
             data.speed_bonus
           );
+          if (data.explanation) {
+            var feedbackBox = card.querySelector(".answer-feedback");
+            if (feedbackBox) {
+              var panel = document.createElement("div");
+              panel.className =
+                "bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-3 mt-2 text-sm";
+              panel.textContent = "💡 Açıklama: " + data.explanation;
+              feedbackBox.insertAdjacentElement("afterend", panel);
+            }
+          }
           if (typeof data.lives_remaining !== "undefined") {
             updateLives(data.lives_remaining);
           }

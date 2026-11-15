@@ -23,6 +23,7 @@ class Question(db.Model):
         db.Enum("A", "B", "C", "D", name="correct_choice_enum"),
         nullable=False,
     )
+    explanation = db.Column(db.Text, nullable=True)  # shown after grading
 
     topic = db.relationship("Topic", back_populates="questions")
 

@@ -104,6 +104,7 @@ Question
   choice_c        TEXT, not null
   choice_d        TEXT, not null
   correct_choice  ENUM('A','B','C','D'), not null
+  explanation     TEXT, nullable          # added in Step 14 — shown after grading
 
 Quiz
   id              INTEGER PK
@@ -223,3 +224,7 @@ Frontend is built before the admin panel so there's something visible and clicka
 11. `11-speed-bonus.md` — bonus XP for fast correct answers, extends the per-question flow
 12. `12-badges-and-achievements.md` — seeded badge set, unlock rules, display
 13. `13-leaderboard.md` — public ranking by XP, filterable by class code
+
+**Improvement scope v2 (educational side):**
+
+14. `14-question-explanations-review.md` — optional `Question.explanation` shown after grading, end-of-quiz answer review list
