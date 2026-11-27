@@ -19,6 +19,7 @@ from app.models import (
     QuizAttemptAnswer,
     QuizQuestion,
     Student,
+    Topic,
 )
 from app.public import bp
 
@@ -97,6 +98,85 @@ def my_badges():
     earned = {sb.badge_id: sb for sb in student.student_badges}
     badges = Badge.query.order_by(Badge.id).all()
     return render_template("public/badges.html", badges=badges, earned=earned)
+
+
+@bp.route("/profile")
+@student_required
+def profile():
+    student = Student.query.get_or_404(session['student_id'])
+    level_number, level_name = calculate_level(student.total_xp)
+
+    completed_attempts = QuizAttempt.query.filter_by(
+        student_id=student.id, completed=True
+    ).count()
+
+    answered_total, correct_total = (
+        db.session.query(
+            db.func.count(QuizAttemptAnswer.id),
+            db.func.coalesce(
+                db.func.sum(
+                    db.case((QuizAttemptAnswer.is_correct.is_(True), 1), else_=0)
+                ),
+                0,
+            ),
+        )
+        .join(QuizAttempt, QuizAttempt.id == QuizAttemptAnswer.attempt_id)
+        .filter(
+            QuizAttempt.student_id == student.id,
+            QuizAttempt.completed.is_(True),
+        )
+        .one()
+    )
+
+    rows = (
+        db.session.query(
+            Topic.id,
+            Topic.name,
+            db.func.count(QuizAttemptAnswer.id).label("answered"),
+            db.func.sum(
+                db.case((QuizAttemptAnswer.is_correct.is_(True), 1), else_=0)
+            ).label("correct"),
+        )
+        .join(Question, Question.topic_id == Topic.id)
+        .join(QuizAttemptAnswer, QuizAttemptAnswer.question_id == Question.id)
+        .join(QuizAttempt, QuizAttempt.id == QuizAttemptAnswer.attempt_id)
+        .filter(
+            QuizAttempt.student_id == student.id,
+            QuizAttempt.completed.is_(True),  # only finished attempts count
+        )
+        .group_by(Topic.id, Topic.name)
+        .order_by(Topic.name)
+        .all()
+    )
+
+    topics = []
+    for topic_id, topic_name, answered, correct in rows:
+        correct = correct or 0
+        accuracy = round(correct / answered * 100) if answered else 0
+        topics.append({
+            "id": topic_id,
+            "name": topic_name,
+            "answered": answered,
+            "correct": correct,
+            "accuracy": accuracy,
+        })
+
+    overall_accuracy = (
+        round(correct_total / answered_total * 100) if answered_total else 0
+    )
+
+    return render_template(
+        "public/profile.html",
+        student=student,
+        level_number=level_number,
+        level_name=level_name,
+        completed_attempts=completed_attempts,
+        answered_total=answered_total,
+        correct_total=correct_total,
+        overall_accuracy=overall_accuracy,
+        badge_count=len(student.student_badges),
+        topics=topics,
+    )
 
 
 @bp.route('/leaderboard')

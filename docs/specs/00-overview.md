@@ -195,6 +195,7 @@ StudentBadge                               # added in Step 12
 - `POST /quizzes/<slug>/answer` — Step 10: grades one question immediately, decrements lives, awards XP (+ speed bonus from Step 11)
 - `POST /quizzes/<slug>/finish` — Step 10: closes out an attempt, runs badge checks (Step 12), returns the summary
 - `GET /leaderboard` — Step 13: ranks students by `total_xp`, optional `?class_code=` filter
+- `GET /profile` — Step 15: per-topic mastery profile, computed on the fly from **completed** attempts (game-over attempts are marked completed in Step 10, so they count too)
 
 ## Key design decisions (don't relitigate these mid-build)
 
@@ -228,3 +229,4 @@ Frontend is built before the admin panel so there's something visible and clicka
 **Improvement scope v2 (educational side):**
 
 14. `14-question-explanations-review.md` — optional `Question.explanation` shown after grading, end-of-quiz answer review list
+15. `15-topic-mastery-profile.md` — per-topic mastery profile page (`GET /profile`), computed from completed attempts
