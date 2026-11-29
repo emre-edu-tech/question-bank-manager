@@ -175,7 +175,7 @@ StudentBadge                               # added in Step 12
 **Public** (`app/public`)
 - `GET  /` — landing page
 - `GET  /quizzes` — list of published quizzes
-- `GET  /quizzes/<slug>` — take a quiz (renders questions + choices, NEVER includes `correct_choice`)
+- `GET  /quizzes/<slug>` — take a quiz (one question at a time per Step 15.5; renders questions + choices, NEVER includes `correct_choice`)
 - `POST /quizzes/<slug>/submit` — AJAX grading endpoint, returns JSON score + per-question reveal
 
 **Auth** (`app/auth`)
@@ -230,3 +230,4 @@ Frontend is built before the admin panel so there's something visible and clicka
 
 14. `14-question-explanations-review.md` — optional `Question.explanation` shown after grading, end-of-quiz answer review list
 15. `15-topic-mastery-profile.md` — per-topic mastery profile page (`GET /profile`), computed from completed attempts
+15.5. `15.5-one-question-at-a-time.md` — quiz page restructured to show one question at a time with manual advance (structural prerequisite for Step 16's countdown; no backend change)

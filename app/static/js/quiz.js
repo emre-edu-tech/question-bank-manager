@@ -1,7 +1,8 @@
-// Quiz-taking logic: per-question flow with lives.
+// Quiz-taking logic: per-question flow with lives, one question at a time.
 // On load: POST /start to create an attempt. Each choice click answers that
-// question immediately via POST /answer. Last question or game over triggers
-// POST /finish automatically. Vanilla JS only, no dependencies.
+// question immediately via POST /answer, then the advance button reveals the
+// next question. Game over finishes automatically; the last question finishes
+// via the "Sonuçları Gör" button. Vanilla JS only, no dependencies.
 (function () {
   // Tailwind classes used for dynamic states (kept as literals so the
   // Tailwind content scanner picks them up):
@@ -14,6 +15,7 @@
   // bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-3 mt-2
   // text-sm border-l-4 border-l-red-500 font-bold text-gray-900 mt-1
   // text-gray-700
+  // hidden
 
   function init() {
     var container = document.getElementById("quiz-container");
@@ -23,6 +25,8 @@
     var livesHearts = document.getElementById("lives-hearts");
     var livesText = document.getElementById("lives-text");
     var errorBox = document.getElementById("quiz-error");
+    var advanceButton = document.getElementById("next-question-btn");
+    var progressText = document.getElementById("quiz-progress");
     if (!container) {
       return;
     }
@@ -34,6 +38,7 @@
     var maxLives = 3;
     var answeredCount = 0;
     var finished = false;
+    var currentIndex = 0;
     var quizStartTime = Date.now();
     var firstInteractionMs = {}; // question_id -> ms since quiz start
     var lastInteractionMs = 0;
@@ -104,6 +109,43 @@
           });
         }
       });
+    }
+
+    function hideAdvanceButton() {
+      if (advanceButton) {
+        advanceButton.classList.add("hidden");
+      }
+    }
+
+    function revealAdvanceButton() {
+      if (advanceButton) {
+        advanceButton.textContent =
+          answeredCount >= cards.length ? "Sonuçları Gör" : "Sonraki Soru →";
+        advanceButton.classList.remove("hidden");
+        // On tall cards the button can sit below the fold; scroll the
+        // minimum needed to show it (no-op when it is already visible).
+        advanceButton.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function showCard(index) {
+      cards.forEach(function (card, i) {
+        if (i === index) {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+      if (progressText) {
+        progressText.textContent =
+          "Soru " + (index + 1) + " / " + cards.length;
+      }
+      hideAdvanceButton();
+    }
+
+    function hideQuestionArea() {
+      container.classList.add("hidden");
+      hideAdvanceButton();
     }
 
     function paintAnswer(
@@ -262,6 +304,7 @@
           return resp.json();
         })
         .then(function (data) {
+          hideQuestionArea();
           if (typeof data.lives_remaining !== "undefined") {
             updateLives(data.lives_remaining);
           }
@@ -340,6 +383,7 @@
           }
           if (data.game_over) {
             lockAllUnanswered();
+            hideQuestionArea();
             if (gameoverBanner) {
               gameoverBanner.classList.remove("hidden");
               gameoverBanner.scrollIntoView({
@@ -348,8 +392,8 @@
               });
             }
             finishAttempt();
-          } else if (answeredCount >= cards.length) {
-            finishAttempt();
+          } else {
+            revealAdvanceButton();
           }
         })
         .catch(function () {
@@ -384,6 +428,28 @@
         });
       });
     });
+
+    // One question at a time: the template renders only the first card
+    // visible; showCard keeps card/progress/button state consistent.
+    showCard(0);
+
+    // Advance to the next question, or finish from the last one.
+    if (advanceButton) {
+      advanceButton.addEventListener("click", function () {
+        // Guard against double-clicks: hide the button immediately.
+        hideAdvanceButton();
+        if (answeredCount >= cards.length) {
+          finishAttempt();
+          return;
+        }
+        currentIndex += 1;
+        showCard(currentIndex);
+        var nextCard = cards[currentIndex];
+        if (nextCard) {
+          nextCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
 
     // Start the attempt on page load.
     fetch("/quizzes/" + encodeURIComponent(slug) + "/start", {

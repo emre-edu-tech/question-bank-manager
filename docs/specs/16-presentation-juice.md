@@ -1,6 +1,6 @@
 # Step 16 — Presentation Juice: Sounds, Confetti & Level-Up Moment
 
-**Context:** builds on `15-topic-mastery-profile.md`. Almost entirely frontend work in `app/static/js/quiz.js` (plus one new JS file and small template changes), with a **small API addition** to `/answer` for level-up detection. Keep the project's "no dependencies" ethos: **no CDN scripts, no audio files** — the fair environment may be offline.
+**Context:** builds on `15.5-one-question-at-a-time.md` (the quiz page shows one question at a time). Almost entirely frontend work in `app/static/js/quiz.js` (plus one new JS file and small template changes), with a **small API addition** to `/answer` for level-up detection. Keep the project's "no dependencies" ethos: **no CDN scripts, no audio files** — the fair environment may be offline.
 
 **Goal:** make the existing per-question flow *feel* like a game — sound feedback, confetti on wins, a dramatic full-screen level-up celebration, and a visible countdown tied to the speed bonus (step 11).
 
@@ -60,8 +60,9 @@
 
 7. **Countdown bar (visual only, feeds the existing speed bonus)**
 
-   - Speed bonus boundaries are ≤10 s (full +5) and ≤20 s (+2). Add a thin bar (`h-1.5 rounded bg-blue-500`) at the top of each question card, hidden by default.
-   - Because all questions render on one page, bars run **sequentially**: the first question's bar starts on page load; each subsequent card's bar starts when the previous question is answered. Implementation: JS sets an initial width of 100% then transitions to 0% with `transition: width Xs linear` where X = 20 s, started via a reflow + class toggle.
+   - *Reworded by Step 15.5 (`15.5-one-question-at-a-time.md`): the quiz page now shows one question at a time, so the bar is per question — no more sequential-bars-on-one-page design.*
+   - Speed bonus boundaries are ≤10 s (full +5) and ≤20 s (+2). Add a thin bar (`h-1.5 rounded bg-blue-500`) at the top of the question card, hidden by default.
+   - The bar is **per question**: it starts when a question card is revealed by Step 15.5's `showCard`, and restarts for each subsequent question. Implementation: JS sets an initial width of 100% then transitions to 0% with `transition: width Xs linear` where X = 20 s, started via a reflow + class toggle at reveal time.
    - Purely cosmetic: the actual timing sent to `/answer` remains the existing `Date.now()` measurement — do not derive timing from the bar.
    - When the bar visually empties, the student knows the full-bonus window is gone; no penalty is displayed (there is none below 20 s).
    - Skip the animation under `prefers-reduced-motion`.
@@ -74,6 +75,6 @@
 - No external requests: page works fully offline (check DevTools Network — no CDN, no audio file fetches).
 - Crossing a level threshold mid-quiz (e.g. a student at 45 XP answering +10/+5) triggers exactly one full-screen level-up celebration with sound and confetti; the celebration never blocks or breaks the following question.
 - `level_up` is `false` on ordinary answers, and repeated `/answer` calls never double-celebrate the same level.
-- The countdown bar animates per question in sequence and does not affect reported `time_taken_seconds` or awarded XP.
+- The countdown bar restarts for each revealed question and does not affect reported `time_taken_seconds` or awarded XP.
 - Answering still works with `juice.js` removed from the page (no JS errors from missing helpers).
 - `npm run build:css` was run; the committed `output.css` includes the new classes.
