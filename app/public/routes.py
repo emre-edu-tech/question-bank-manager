@@ -287,6 +287,15 @@ def answer_question(slug):
 
     db.session.commit()
 
+    # Level-up detection uses "effective XP": total_xp is only credited at
+    # /finish (idempotency guard), so mid-quiz leveling must count this
+    # attempt's running XP too (xp_earned already includes xp_awarded).
+    student = Student.query.get(session['student_id'])
+    effective_xp_before = student.total_xp + attempt.xp_earned - xp_awarded
+    effective_xp_after = student.total_xp + attempt.xp_earned
+    old_level = calculate_level(effective_xp_before)
+    new_level = calculate_level(effective_xp_after)
+
     return jsonify({
         "is_correct": is_correct,
         "correct_choice": question.correct_choice,
@@ -295,6 +304,9 @@ def answer_question(slug):
         "xp_awarded": xp_awarded,
         "speed_bonus": speed_bonus,
         "game_over": game_over,
+        "level_number": new_level[0],
+        "level_name": new_level[1],
+        "level_up": new_level[0] > old_level[0],
     })
 
 

@@ -192,7 +192,7 @@ StudentBadge                               # added in Step 12
 - `GET/POST /play` — Step 08: nickname + class code entry (sets `session['student_id']`)
 - `POST /quizzes/<slug>/submit` — Step 08–09: bulk grading, now persists a `QuizAttempt` and awards XP. **Retired in Step 10.**
 - `POST /quizzes/<slug>/start` — Step 10: begins a `QuizAttempt`, returns `attempt_id`
-- `POST /quizzes/<slug>/answer` — Step 10: grades one question immediately, decrements lives, awards XP (+ speed bonus from Step 11)
+- `POST /quizzes/<slug>/answer` — Step 10: grades one question immediately, decrements lives, awards XP (+ speed bonus from Step 11); Step 16 adds `level_number`, `level_name` and `level_up` to the JSON response
 - `POST /quizzes/<slug>/finish` — Step 10: closes out an attempt, runs badge checks (Step 12), returns the summary
 - `GET /leaderboard` — Step 13: ranks students by `total_xp`, optional `?class_code=` filter
 - `GET /profile` — Step 15: per-topic mastery profile, computed on the fly from **completed** attempts (game-over attempts are marked completed in Step 10, so they count too)
@@ -231,3 +231,4 @@ Frontend is built before the admin panel so there's something visible and clicka
 14. `14-question-explanations-review.md` — optional `Question.explanation` shown after grading, end-of-quiz answer review list
 15. `15-topic-mastery-profile.md` — per-topic mastery profile page (`GET /profile`), computed from completed attempts
 15.5. `15.5-one-question-at-a-time.md` — quiz page restructured to show one question at a time with manual advance (structural prerequisite for Step 16's countdown; no backend change)
+16. `16-presentation-juice.md` — sounds, confetti and a full-screen level-up moment on the quiz page; the only API change is three added fields (`level_number`, `level_name`, `level_up`) on `POST /quizzes/<slug>/answer`

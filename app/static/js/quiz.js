@@ -16,6 +16,13 @@
   // text-sm border-l-4 border-l-red-500 font-bold text-gray-900 mt-1
   // text-gray-700
   // hidden
+  // Step 16 level-up overlay (all classes as scanner literals):
+  // fixed inset-0 z-40 flex items-center justify-center bg-black
+  // bg-opacity-60 p-4 w-full max-w-sm rounded-2xl border-2 border-yellow-400
+  // bg-white p-8 text-center shadow-2xl text-3xl font-extrabold text-gray-900
+  // mt-2 font-medium text-gray-600
+  // Step 16 countdown classes toggled from JS (scanner literals):
+  // bg-red-500 text-red-600
 
   function init() {
     var container = document.getElementById("quiz-container");
@@ -42,6 +49,164 @@
     var quizStartTime = Date.now();
     var firstInteractionMs = {}; // question_id -> ms since quiz start
     var lastInteractionMs = 0;
+    var REDUCED_MOTION =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Juice helpers (Step 16): every call is a no-op when juice.js failed to
+    // load, so a missing window.QBJuice never breaks answering.
+    function juicePlay(name) {
+      if (window.QBJuice) {
+        window.QBJuice.play(name);
+      }
+    }
+
+    function juiceBurst() {
+      if (window.QBJuice) {
+        window.QBJuice.burst();
+      }
+    }
+
+    function juiceCelebrate() {
+      if (window.QBJuice) {
+        window.QBJuice.celebrate();
+      }
+    }
+
+    // Per-question 20 s countdown (Step 16): a shrinking bar plus a live
+    // seconds label. Purely visual timing — the time sent to /answer stays
+    // the existing Date.now() measurement. When the countdown reaches zero
+    // before the user answers, the question is submitted unanswered
+    // (selected_choice null): it counts as wrong, costs a life, and the
+    // reveal shows what the right answer was. Restarts on every question.
+    var countdown = {
+      intervalId: null,
+      timeoutId: null,
+      card: null,
+      startedAt: 0,
+      expired: false,
+    };
+    var COUNTDOWN_SECONDS = 20;
+    var LOW_TIME_SECONDS = 5;
+
+    function clearCountdown() {
+      if (countdown.intervalId !== null) {
+        clearInterval(countdown.intervalId);
+        countdown.intervalId = null;
+      }
+      if (countdown.timeoutId !== null) {
+        clearTimeout(countdown.timeoutId);
+        countdown.timeoutId = null;
+      }
+    }
+
+    function startCountdown(card) {
+      clearCountdown();
+      var bar = card.querySelector(".countdown-bar");
+      var wrap = card.querySelector(".countdown-wrap");
+      if (!bar || !wrap || REDUCED_MOTION) {
+        return;
+      }
+      countdown.card = card;
+      countdown.startedAt = Date.now();
+      countdown.expired = false;
+
+      wrap.classList.remove("hidden");
+      var label = card.querySelector(".countdown-seconds");
+      if (label) {
+        label.textContent = "⏱ " + COUNTDOWN_SECONDS + " sn";
+        label.classList.remove("text-red-600");
+      }
+      bar.classList.remove("bg-red-500");
+      bar.classList.add("bg-blue-500");
+      bar.style.transition = "none";
+      bar.style.width = "100%";
+      void bar.offsetWidth; // reflow so the reset applies before transitioning
+      bar.style.transition =
+        "width " + COUNTDOWN_SECONDS + "s linear";
+      bar.style.width = "0%";
+
+      countdown.intervalId = setInterval(function () {
+        var remaining =
+          COUNTDOWN_SECONDS - (Date.now() - countdown.startedAt) / 1000;
+        if (label) {
+          label.textContent =
+            "⏱ " + Math.max(0, Math.ceil(remaining)) + " sn";
+          if (remaining <= LOW_TIME_SECONDS) {
+            label.classList.add("text-red-600");
+          }
+        }
+        if (remaining <= LOW_TIME_SECONDS) {
+          bar.classList.remove("bg-blue-500");
+          bar.classList.add("bg-red-500");
+        }
+      }, 250);
+      countdown.timeoutId = setTimeout(function () {
+        expireQuestion(card);
+      }, COUNTDOWN_SECONDS * 1000);
+    }
+
+    function stopCountdown(card) {
+      clearCountdown();
+      var wrap = card.querySelector(".countdown-wrap");
+      if (wrap) {
+        wrap.classList.add("hidden");
+      }
+    }
+
+    // Countdown reached zero with no answer: submit the question as
+    // unanswered (selected_choice null). The backend already treats null as
+    // incorrect (schema: "null if left unanswered"), so no API change is
+    // needed — the shared /answer response path below paints the reveal.
+    function expireQuestion(card) {
+      clearCountdown();
+      if (
+        finished ||
+        attemptId === null ||
+        card.getAttribute("data-answered") ||
+        countdown.expired
+      ) {
+        return;
+      }
+      countdown.expired = true;
+      var elapsedSeconds = Math.max(0, (Date.now() - countdown.startedAt) / 1000);
+      answerCard(card, null, elapsedSeconds);
+    }
+
+    function showLevelUp(levelNumber, levelName) {
+      // Full-screen celebration moment (Tailwind classes are listed in the
+      // scanner comment at the top of this file). Auto-dismisses after ~2.5 s
+      // or immediately on click, so it never blocks the following question.
+      var overlay = document.createElement("div");
+      overlay.className =
+        "fixed inset-0 z-40 flex items-center justify-center bg-black bg-opacity-60 p-4";
+      var card = document.createElement("div");
+      card.className =
+        "w-full max-w-sm rounded-2xl border-2 border-yellow-400 bg-white p-8 text-center shadow-2xl";
+      var title = document.createElement("p");
+      title.className = "text-3xl font-extrabold text-gray-900";
+      title.textContent = "🎉 Seviye " + levelNumber + ": " + levelName + "!";
+      var line = document.createElement("p");
+      line.className = "mt-2 font-medium text-gray-600";
+      line.textContent = "Tebrikler! Yeni seviyeye ulaştın.";
+      card.appendChild(title);
+      card.appendChild(line);
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+
+      var dismissTimer = null;
+      function dismiss() {
+        if (dismissTimer !== null) {
+          clearTimeout(dismissTimer);
+          dismissTimer = null;
+        }
+        if (overlay.parentNode) {
+          overlay.parentNode.removeChild(overlay);
+        }
+      }
+      dismissTimer = setTimeout(dismiss, 2500);
+      overlay.addEventListener("click", dismiss);
+    }
 
     function showError(message) {
       if (errorBox) {
@@ -140,6 +305,7 @@
         progressText.textContent =
           "Soru " + (index + 1) + " / " + cards.length;
       }
+      startCountdown(cards[index]);
       hideAdvanceButton();
     }
 
@@ -190,6 +356,10 @@
           }
           feedback.classList.add("bg-green-100", "text-green-900");
           feedback.classList.remove("bg-red-100", "text-red-900");
+        } else if (selected === null) {
+          feedback.textContent = "⏰ Süre doldu! Bu soru cevapsız kaldı.";
+          feedback.classList.add("bg-red-100", "text-red-900");
+          feedback.classList.remove("bg-green-100", "text-green-900");
         } else {
           feedback.textContent = "❌ Yanlış! Doğru cevap işaretlendi.";
           feedback.classList.add("bg-red-100", "text-red-900");
@@ -319,7 +489,7 @@
         });
     }
 
-    function answerCard(card, selected) {
+    function answerCard(card, selected, forcedTimeSeconds) {
       if (
         finished ||
         attemptId === null ||
@@ -327,20 +497,28 @@
       ) {
         return;
       }
-      // Disable this question's inputs immediately (prevent double-answer).
+      // Disable this question's inputs immediately (prevent double-answer),
+      // and stop the countdown so expiry can't fire mid-request.
       lockCard(card);
+      stopCountdown(card);
       hideError();
       var qid = card.getAttribute("data-question-id");
 
       // Elapsed time since this question was first interacted with, minus
       // the previous question's interaction time (0 for the first question).
-      var firstMs = firstInteractionMs[qid];
-      if (typeof firstMs === "undefined") {
-        firstMs = Date.now() - quizStartTime;
-        firstInteractionMs[qid] = firstMs;
+      // A countdown-expired submission passes its own elapsed time instead.
+      var timeTakenSeconds;
+      if (typeof forcedTimeSeconds === "number") {
+        timeTakenSeconds = forcedTimeSeconds;
+      } else {
+        var firstMs = firstInteractionMs[qid];
+        if (typeof firstMs === "undefined") {
+          firstMs = Date.now() - quizStartTime;
+          firstInteractionMs[qid] = firstMs;
+        }
+        timeTakenSeconds = Math.max(0, (firstMs - lastInteractionMs) / 1000);
+        lastInteractionMs = firstMs;
       }
-      var timeTakenSeconds = Math.max(0, (firstMs - lastInteractionMs) / 1000);
-      lastInteractionMs = firstMs;
 
       fetch("/quizzes/" + encodeURIComponent(slug) + "/answer", {
         method: "POST",
@@ -378,6 +556,21 @@
               feedbackBox.insertAdjacentElement("afterend", panel);
             }
           }
+          // Presentation juice: level-up gets its own full-screen moment
+          // (celebrate = big burst + levelup sound), so the per-answer cue
+          // and a second confetti burst are skipped in that tick. Game over
+          // plays only the gameover cue, never the wrong-answer buzz too.
+          if (data.level_up) {
+            showLevelUp(data.level_number, data.level_name);
+            juiceCelebrate();
+          } else if (data.game_over) {
+            juicePlay("gameover");
+          } else if (data.is_correct) {
+            juicePlay("correct");
+            juiceBurst();
+          } else {
+            juicePlay("wrong");
+          }
           if (typeof data.lives_remaining !== "undefined") {
             updateLives(data.lives_remaining);
           }
@@ -398,6 +591,7 @@
         })
         .catch(function () {
           unlockCard(card);
+          startCountdown(card); // retry fairly: full window again
           showError(
             "Cevap gönderilirken bir hata oluştu. Lütfen tekrar dene."
           );

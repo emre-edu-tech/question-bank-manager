@@ -4,7 +4,10 @@
 
 {% block content %}
 <a href="{{ url_for('public.quiz_list') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">← Tüm quizler</a>
-<h1 class="mt-2 text-3xl font-extrabold text-gray-900">{{ quiz.title }}</h1>
+<div class="mt-2 flex items-center justify-between gap-4">
+    <h1 class="text-3xl font-extrabold text-gray-900">{{ quiz.title }}</h1>
+    <button id="sound-toggle" type="button" title="Sesi aç / kapat" aria-label="Sesi aç / kapat" class="shrink-0 rounded-full border-2 border-gray-200 bg-white p-2 text-2xl leading-none shadow hover:bg-gray-50">🔊</button>
+</div>
 <p class="mt-1 text-gray-500">{{ quiz_questions|length }} soru • Bir şıkka dokun, cevabın hemen kontrol edilsin. 3 canın var!</p>
 
 <div class="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-white p-4 shadow border-2 border-red-200">
@@ -37,6 +40,14 @@
     {% for qq in quiz_questions %}
     {% set question = qq.question %}
     <section class="question-card rounded-2xl bg-white p-5 sm:p-6 shadow{% if not loop.first %} hidden{% endif %}" data-question-id="{{ question.id }}">
+        <div class="countdown-wrap mb-3 hidden">
+            <div class="flex items-center gap-3">
+                <div class="flex-1">
+                    <div class="countdown-bar h-3 rounded-full bg-blue-500"></div>
+                </div>
+                <span class="countdown-seconds shrink-0 text-sm font-bold text-gray-500">⏱ 20 sn</span>
+            </div>
+        </div>
         <h2 class="text-lg sm:text-xl font-bold text-gray-900">
             <span class="mr-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-800">{{ loop.index }}</span>{{ question.text }}
         </h2>
@@ -60,5 +71,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/juice.js') }}"></script>
 <script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
 {% endblock %}
