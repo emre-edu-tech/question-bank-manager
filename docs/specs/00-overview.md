@@ -187,6 +187,11 @@ StudentBadge                               # added in Step 12
 - Topics CRUD under `/admin/topics`
 - Questions CRUD under `/admin/questions`
 - Quiz builder under `/admin/quizzes`
+- `GET /admin/students` — student list, filterable by class code and nickname
+- `GET /admin/students/<int:student_id>` — student activity detail
+- `POST /admin/students/<int:student_id>/delete` — delete a student and their attempts
+- `GET /admin/students/cleanup` — preview idle students for cleanup
+- `POST /admin/students/cleanup/delete` — bulk-delete selected idle students
 
 **Gamification additions to Public** (`app/public`)
 - `GET/POST /play` — Step 08: nickname + class code entry (sets `session['student_id']`)
@@ -232,3 +237,4 @@ Frontend is built before the admin panel so there's something visible and clicka
 15. `15-topic-mastery-profile.md` — per-topic mastery profile page (`GET /profile`), computed from completed attempts
 15.5. `15.5-one-question-at-a-time.md` — quiz page restructured to show one question at a time with manual advance (structural prerequisite for Step 16's countdown; no backend change)
 16. `16-presentation-juice.md` — sounds, confetti and a full-screen level-up moment on the quiz page; the only API change is three added fields (`level_number`, `level_name`, `level_up`) on `POST /quizzes/<slug>/answer`
+17. `17-admin-student-management.md` — admin student list/detail, single delete, and idle-student cleanup with preview-and-confirm

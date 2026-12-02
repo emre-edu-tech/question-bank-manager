@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Öğrenciler - BilişimTest{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin.dashboard') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">← Yönetim Paneli</a>
+<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-3xl font-extrabold text-gray-900">Öğrenciler</h1>
+    <a href="{{ url_for('admin.student_cleanup') }}" class="rounded-xl bg-gray-100 px-6 py-3 font-bold text-gray-800 hover:bg-gray-200">Boşta bekleyen öğrencileri temizle</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="mt-6 space-y-2">
+    {% for category, message in messages %}
+    {% if category == "success" %}
+    <p class="rounded-xl bg-green-100 border-2 border-green-400 p-3 text-sm font-medium text-green-900">✅ {{ message }}</p>
+    {% else %}
+    <p class="rounded-xl bg-red-100 border-2 border-red-400 p-3 text-sm font-medium text-red-900">⚠️ {{ message }}</p>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="mt-6 rounded-2xl bg-white p-6 shadow">
+    <form method="get" action="{{ url_for('admin.student_list') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label for="class_code" class="text-sm font-bold text-gray-900">Sınıfa göre filtrele:</label>
+        <select id="class_code" name="class_code" onchange="this.form.submit()"
+            class="rounded-xl border-2 border-gray-200 bg-gray-50 p-3 text-gray-900 focus:border-blue-400 focus:bg-white focus:outline-none">
+            <option value="">Tüm sınıflar</option>
+            {% for code in class_codes %}
+            <option value="{{ code }}" {% if class_code_filter == code %}selected{% endif %}>{{ code }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="q" value="{{ q }}" placeholder="Takma ad ara"
+            class="rounded-xl border-2 border-gray-200 px-4 py-2 text-sm focus:border-blue-400 focus:outline-none">
+        <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">Filtrele</button>
+        {% if class_code_filter or q %}
+        <a href="{{ url_for('admin.student_list') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Filtreyi temizle</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="mt-6 rounded-2xl bg-white p-6 shadow">
+    <p class="text-sm text-gray-500">{{ students|length }} öğrenci</p>
+    {% if students %}
+    <div class="mt-3 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b-2 border-gray-100 text-gray-500">
+                    <th class="py-2 pr-4 font-bold">Takma ad</th>
+                    <th class="py-2 pr-4 font-bold">Sınıf</th>
+                    <th class="py-2 pr-4 font-bold">Toplam XP</th>
+                    <th class="py-2 pr-4 font-bold">Seviye</th>
+                    <th class="py-2 pr-4 font-bold">Tamamlanan / Toplam deneme</th>
+                    <th class="py-2 pr-4 font-bold">Son aktivite</th>
+                    <th class="py-2 pr-4 font-bold">Rozet</th>
+                    <th class="py-2 font-bold">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for student in students %}
+                {% set stat = stats.get(student.id) %}
+                {% set last_activity = stat.last_activity if stat and stat.last_activity else student.created_at %}
+                <tr>
+                    <td class="py-3 pr-4 font-medium text-gray-900">{{ student.nickname }}</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ student.class_code }}</td>
+                    <td class="py-3 pr-4 font-bold text-blue-600">{{ student.total_xp }} XP</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ levels.get(student.id, '') }}</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ stat.completed if stat else 0 }} / {{ stat.attempts if stat else 0 }}</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ last_activity.strftime('%d.%m.%Y %H:%M') if last_activity else '—' }}</td>
+                    <td class="py-3 pr-4 text-gray-600">🏅 {{ badge_counts.get(student.id, 0) }}</td>
+                    <td class="py-3">
+                        {% if class_code_filter %}
+                        <a href="{{ url_for('admin.student_detail', student_id=student.id, class_code=class_code_filter) }}" class="rounded-xl bg-gray-100 px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-200">Detay</a>
+                        {% else %}
+                        <a href="{{ url_for('admin.student_detail', student_id=student.id) }}" class="rounded-xl bg-gray-100 px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-200">Detay</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-gray-500">Bu filtreye uyan öğrenci yok.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -27,7 +27,11 @@ from app.public import bp
 def student_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
-        if not session.get('student_id'):
+        student_id = session.get('student_id')
+        if not student_id:
+            return redirect(url_for('public.identify_student', next=request.path))
+        if Student.query.get(student_id) is None:
+            session.pop('student_id', None)
             return redirect(url_for('public.identify_student', next=request.path))
         return view(*args, **kwargs)
     return wrapped
@@ -246,6 +250,10 @@ def start_attempt(slug):
 def answer_question(slug):
     data = request.get_json()
     attempt = QuizAttempt.query.get_or_404(data['attempt_id'])
+    student = Student.query.get(session['student_id'])
+    if student is None:
+        session.pop('student_id', None)
+        return redirect(url_for('public.identify_student', next=request.path))
 
     if attempt.student_id != session['student_id'] or attempt.completed:
         return jsonify({"error": "invalid attempt"}), 400
@@ -290,7 +298,6 @@ def answer_question(slug):
     # Level-up detection uses "effective XP": total_xp is only credited at
     # /finish (idempotency guard), so mid-quiz leveling must count this
     # attempt's running XP too (xp_earned already includes xp_awarded).
-    student = Student.query.get(session['student_id'])
     effective_xp_before = student.total_xp + attempt.xp_earned - xp_awarded
     effective_xp_after = student.total_xp + attempt.xp_earned
     old_level = calculate_level(effective_xp_before)
@@ -315,6 +322,10 @@ def answer_question(slug):
 def finish_attempt(slug):
     data = request.get_json()
     attempt = QuizAttempt.query.get_or_404(data['attempt_id'])
+    student = Student.query.get(session['student_id'])
+    if student is None:
+        session.pop('student_id', None)
+        return redirect(url_for('public.identify_student', next=request.path))
 
     if attempt.student_id != session['student_id']:
         return jsonify({"error": "invalid attempt"}), 400
@@ -323,7 +334,6 @@ def finish_attempt(slug):
         attempt.completed = True
         attempt.completed_at = datetime.utcnow()
 
-    student = Student.query.get(session['student_id'])
     # Idempotency guard: /finish may be retried (double-click, auto-finish
     # racing the last answer). Credit this attempt's XP exactly once per
     # browser session without adding new schema.

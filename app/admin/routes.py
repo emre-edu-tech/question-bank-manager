@@ -1,6 +1,7 @@
 import os
 import re
 import uuid
+from datetime import datetime, timedelta
 
 from flask import (
     current_app,
@@ -16,7 +17,17 @@ from werkzeug.utils import secure_filename
 from app.admin import bp
 from app.auth.decorators import login_required
 from app.extensions import db
-from app.models import Question, Quiz, QuizQuestion, Topic
+from app.gamification import calculate_level
+from app.models import (
+    Question,
+    Quiz,
+    QuizAttempt,
+    QuizAttemptAnswer,
+    QuizQuestion,
+    Student,
+    StudentBadge,
+    Topic,
+)
 
 ALLOWED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 MAX_IMAGE_SIZE = 2 * 1024 * 1024  # 2MB
@@ -565,3 +576,215 @@ def quiz_delete(quiz_id):
     db.session.commit()
     flash("Quiz silindi.", "success")
     return redirect(url_for("admin.quiz_list"))
+
+
+# ---------------------------------------------------------------------------
+# Students
+# ---------------------------------------------------------------------------
+
+
+def _delete_student(student):
+    """Hard-delete a student and exactly their own child rows, in FK order."""
+    StudentBadge.query.filter_by(student_id=student.id).delete()
+    attempt_ids = [
+        row.id
+        for row in QuizAttempt.query.filter_by(student_id=student.id)
+        .with_entities(QuizAttempt.id)
+        .all()
+    ]
+    if attempt_ids:
+        QuizAttemptAnswer.query.filter(
+            QuizAttemptAnswer.attempt_id.in_(attempt_ids)
+        ).delete()
+    QuizAttempt.query.filter_by(student_id=student.id).delete()
+    db.session.delete(student)
+
+
+def _cleanup_days(raw):
+    try:
+        days = int(raw)
+    except (TypeError, ValueError):
+        return 7
+    return max(1, min(90, days))
+
+
+@bp.route("/admin/students")
+def student_list():
+    class_code_filter = request.args.get("class_code", "").strip()
+    q = request.args.get("q", "").strip()
+    class_codes = [
+        row[0]
+        for row in db.session.query(Student.class_code)
+        .distinct()
+        .order_by(Student.class_code)
+        .all()
+    ]
+
+    query = Student.query
+    if class_code_filter:
+        query = query.filter_by(class_code=class_code_filter)
+    if q:
+        query = query.filter(Student.nickname.ilike(f"%{q}%"))
+    students = query.order_by(Student.class_code, Student.nickname).all()
+
+    stats = {}
+    badge_counts = {}
+    if students:
+        student_ids = [student.id for student in students]
+        rows = (
+            db.session.query(
+                QuizAttempt.student_id,
+                db.func.count(QuizAttempt.id).label("attempts"),
+                db.func.coalesce(
+                    db.func.sum(
+                        db.case((QuizAttempt.completed.is_(True), 1), else_=0)
+                    ),
+                    0,
+                ).label("completed"),
+                db.func.max(QuizAttempt.started_at).label("last_activity"),
+            )
+            .filter(QuizAttempt.student_id.in_(student_ids))
+            .group_by(QuizAttempt.student_id)
+            .all()
+        )
+        stats = {
+            row.student_id: {
+                "attempts": row.attempts,
+                "completed": row.completed,
+                "last_activity": row.last_activity,
+            }
+            for row in rows
+        }
+        badge_rows = (
+            db.session.query(
+                StudentBadge.student_id, db.func.count(StudentBadge.id)
+            )
+            .filter(StudentBadge.student_id.in_(student_ids))
+            .group_by(StudentBadge.student_id)
+            .all()
+        )
+        badge_counts = {student_id: count for student_id, count in badge_rows}
+
+    levels = {
+        student.id: calculate_level(student.total_xp)[1] for student in students
+    }
+    return render_template(
+        "admin/students_list.html",
+        students=students,
+        stats=stats,
+        badge_counts=badge_counts,
+        levels=levels,
+        class_codes=class_codes,
+        class_code_filter=class_code_filter,
+        q=q,
+    )
+
+
+@bp.route("/admin/students/<int:student_id>")
+def student_detail(student_id):
+    student = Student.query.get_or_404(student_id)
+    level_number, level_name = calculate_level(student.total_xp)
+    attempts = (
+        QuizAttempt.query.filter_by(student_id=student.id)
+        .order_by(QuizAttempt.started_at.desc(), QuizAttempt.id.desc())
+        .all()
+    )
+    badges = StudentBadge.query.filter_by(student_id=student.id).order_by(
+        StudentBadge.earned_at.desc()
+    ).all()
+    class_code_filter = request.args.get("class_code", "").strip()
+    return render_template(
+        "admin/student_detail.html",
+        student=student,
+        level_number=level_number,
+        level_name=level_name,
+        attempts=attempts,
+        badges=badges,
+        class_code_filter=class_code_filter,
+    )
+
+
+@bp.route("/admin/students/<int:student_id>/delete", methods=["POST"])
+def student_delete(student_id):
+    student = Student.query.get_or_404(student_id)
+    _delete_student(student)
+    db.session.commit()
+    flash("Öğrenci silindi.", "success")
+    class_code = request.form.get("class_code", "").strip()
+    if class_code:
+        return redirect(url_for("admin.student_list", class_code=class_code))
+    return redirect(url_for("admin.student_list"))
+
+
+@bp.route("/admin/students/cleanup")
+def student_cleanup():
+    days = _cleanup_days(request.args.get("days", 7))
+    cutoff = datetime.utcnow() - timedelta(days=days)
+    last_activity = db.func.coalesce(
+        db.func.max(QuizAttempt.started_at), Student.created_at
+    )
+    students = (
+        db.session.query(Student, last_activity.label("last_activity"))
+        .outerjoin(QuizAttempt, QuizAttempt.student_id == Student.id)
+        .filter(
+            ~Student.id.in_(
+                db.session.query(QuizAttempt.student_id).filter(
+                    QuizAttempt.completed.is_(True)
+                )
+            )
+        )
+        .group_by(Student.id, Student.created_at)
+        .having(last_activity <= cutoff)
+        .order_by(Student.class_code, Student.nickname)
+        .all()
+    )
+    return render_template(
+        "admin/cleanup.html",
+        rows=[
+            {"student": student, "last_activity": activity}
+            for student, activity in students
+        ],
+        days=days,
+    )
+
+
+@bp.route("/admin/students/cleanup/delete", methods=["POST"])
+def student_cleanup_delete():
+    days = _cleanup_days(request.form.get("days", 7))
+    ids = []
+    seen = set()
+    for raw in request.form.getlist("student_ids"):
+        try:
+            student_id = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if student_id in seen:
+            continue
+        seen.add(student_id)
+        ids.append(student_id)
+
+    deleted = 0
+    skipped = 0
+    if ids:
+        students = Student.query.filter(Student.id.in_(ids)).all()
+        completed_ids = {
+            row.student_id
+            for row in db.session.query(QuizAttempt.student_id)
+            .filter(
+                QuizAttempt.student_id.in_(ids),
+                QuizAttempt.completed.is_(True),
+            )
+            .distinct()
+            .all()
+        }
+        for student in students:
+            if student.id in completed_ids:
+                skipped += 1
+                continue
+            _delete_student(student)
+            deleted += 1
+        skipped += len(ids) - len(students)
+        db.session.commit()
+
+    flash(f"{deleted} öğrenci silindi, {skipped} öğrenci atlandı.", "success")
+    return redirect(url_for("admin.student_cleanup", days=days))

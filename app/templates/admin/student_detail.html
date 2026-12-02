@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.nickname }} - Öğrenci Detayı - BilişimTest{% endblock %}
+
+{% block content %}
+{% if class_code_filter %}
+<a href="{{ url_for('admin.student_list', class_code=class_code_filter) }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">← Öğrencilere dön</a>
+{% else %}
+<a href="{{ url_for('admin.student_list') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">← Öğrencilere dön</a>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="mt-6 space-y-2">
+    {% for category, message in messages %}
+    {% if category == "success" %}
+    <p class="rounded-xl bg-green-100 border-2 border-green-400 p-3 text-sm font-medium text-green-900">✅ {{ message }}</p>
+    {% else %}
+    <p class="rounded-xl bg-red-100 border-2 border-red-400 p-3 text-sm font-medium text-red-900">⚠️ {{ message }}</p>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="mt-6 rounded-2xl bg-white p-6 shadow">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-3xl font-extrabold text-gray-900">{{ student.nickname }}</h1>
+            <p class="mt-1 text-sm text-gray-500">{{ student.class_code }} sınıfı • Kayıt: {{ student.created_at.strftime('%d.%m.%Y %H:%M') if student.created_at else '—' }}</p>
+        </div>
+        <p class="inline-block rounded-full bg-yellow-100 px-4 py-1 font-bold text-yellow-900">Seviye {{ level_number }} — {{ level_name }}</p>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl bg-gray-50 p-4">
+            <p class="text-sm text-gray-500">Deneyim Puanı</p>
+            <p class="text-xl font-extrabold text-gray-900">{{ student.total_xp }} XP</p>
+        </div>
+        <div class="rounded-xl bg-gray-50 p-4">
+            <p class="text-sm text-gray-500">Rozetler</p>
+            {% if badges %}
+            <ul class="mt-2 space-y-1">
+                {% for student_badge in badges %}
+                <li class="text-sm text-gray-700">🏅 {{ student_badge.badge.name }} — {{ student_badge.earned_at.strftime('%d.%m.%Y %H:%M') if student_badge.earned_at else '—' }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-sm text-gray-500">Henüz rozet yok.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="mt-6 rounded-2xl bg-white p-6 shadow">
+    <h2 class="text-xl font-bold text-gray-900">Denemeler</h2>
+    {% if attempts %}
+    <div class="mt-3 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b-2 border-gray-100 text-gray-500">
+                    <th class="py-2 pr-4 font-bold">Quiz</th>
+                    <th class="py-2 pr-4 font-bold">Skor</th>
+                    <th class="py-2 pr-4 font-bold">XP</th>
+                    <th class="py-2 pr-4 font-bold">Durum</th>
+                    <th class="py-2 pr-4 font-bold">Başlangıç</th>
+                    <th class="py-2 font-bold">Bitiş</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for attempt in attempts %}
+                <tr>
+                    <td class="py-3 pr-4 font-medium text-gray-900">{{ attempt.quiz.title }}</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ attempt.score }} / {{ attempt.total_questions }}</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ attempt.xp_earned }} XP</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ '✅ Tamamlandı' if attempt.completed else '⏳ Yarım kaldı' }}</td>
+                    <td class="py-3 pr-4 text-gray-600">{{ attempt.started_at.strftime('%d.%m.%Y %H:%M') if attempt.started_at else '—' }}</td>
+                    <td class="py-3 text-gray-600">{{ attempt.completed_at.strftime('%d.%m.%Y %H:%M') if attempt.completed_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="mt-3 text-gray-500">Bu öğrencinin henüz denemesi yok.</p>
+    {% endif %}
+</section>
+
+<section class="mt-6 rounded-2xl bg-white p-6 shadow">
+    <h2 class="text-xl font-bold text-gray-900">Öğrenciyi sil</h2>
+    <p class="mt-1 text-sm text-gray-500">Bu işlem geri alınamaz.</p>
+    <form method="post" action="{{ url_for('admin.student_delete', student_id=student.id) }}" onclick="return confirm('Bu öğrenci ve tüm denemeleri kalıcı olarak silinecek. Emin misiniz?')" class="mt-4">
+        {% if class_code_filter %}
+        <input type="hidden" name="class_code" value="{{ class_code_filter }}">
+        {% endif %}
+        <button type="submit" class="rounded-xl bg-red-100 px-6 py-3 font-bold text-red-800 hover:bg-red-200">Öğrenciyi Sil</button>
+    </form>
+</section>
+{% endblock %}
