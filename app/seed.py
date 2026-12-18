@@ -2,23 +2,30 @@ from app.extensions import db
 from app.models import Badge, Question, Quiz, QuizQuestion, Topic
 
 BADGES = [
-    ("ilk-adim", "İlk Adım", "İlk quizini tamamladın"),
-    ("mukemmel-skor", "Mükemmel Skor", "Bir quizde tüm soruları doğru bildin"),
-    ("hiz-ustasi", "Hız Ustası", "Bir denemede 3 veya daha fazla hız bonusu kazandın"),
-    ("azimli", "Azimli", "Toplam 5 quiz tamamladın"),
-    ("hayatta-kalan", "Hayatta Kalan", "Hiç can kaybetmeden bir quizi bitirdin"),
-    ("seviye-5", "Efsane", "500 deneyim puanı toplayarak en üst seviyeye ulaştın"),
+    ("ilk-adim", "İlk Adım", "İlk quiz denemeni tamamla."),
+    ("mukemmel-skor", "Tam İsabet", "Bir quizdeki tüm soruları doğru cevapla."),
+    ("hiz-ustasi", "Şimşek Hızında", "Aynı denemede en az 3 soruda hız bonusu kazanarak doğru cevapla."),
+    ("azimli", "Maratoncu", "Toplam 5 quiz tamamla."),
+    ("hayatta-kalan", "Kayıpsız Zafer", "Bir quizi hiç can kaybetmeden tamamla."),
+    ("seviye-5", "Zirvede Efsane", "500 deneyim puanına ulaşıp en üst seviye olan Efsane’ye yüksel."),
 ]
 
 
 def seed_badges():
-    """Adds any badge codes that are missing. Safe to run repeatedly."""
-    existing_codes = {code for (code,) in db.session.query(Badge.code).all()}
+    """Adds any badge codes that are missing and syncs the name/description
+    of existing badges by code. Safe to run repeatedly: re-running updates
+    wording in place without creating duplicates or changing badge ids, so
+    already-earned StudentBadge rows stay intact."""
+    existing = {badge.code: badge for badge in db.session.query(Badge).all()}
     added = 0
     for code, name, description in BADGES:
-        if code not in existing_codes:
+        badge = existing.get(code)
+        if badge is None:
             db.session.add(Badge(code=code, name=name, description=description))
             added += 1
+        elif badge.name != name or badge.description != description:
+            badge.name = name
+            badge.description = description
     return added
 
 

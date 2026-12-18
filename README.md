@@ -114,8 +114,10 @@ optional image) and hand-assembled Quizzes.
    The same command also seeds the six achievement badges (`ilk-adim`,
    `mukemmel-skor`, `hiz-ustasi`, `azimli`, `hayatta-kalan`, `seviye-5`).
    Badges are admin-seeded, not admin-editable, so run `flask seed-db` on
-   the production server too after `flask db upgrade`. It only inserts
-   missing badge codes, so running it again never creates duplicates.
+   the production server too after `flask db upgrade`. It inserts any
+   missing badge codes and syncs the `name`/`description` of existing
+   badges by code (preserving ids and earned badges), so running it again
+   never creates duplicates and is safe after wording changes.
 
 10. **Run the dev server**
 

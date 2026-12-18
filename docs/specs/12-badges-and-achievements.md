@@ -29,16 +29,16 @@
 
    `flask db migrate -m "add badges"` then `flask db upgrade`.
 
-2. **Seed the badge list** (extend the `flask seed-db` command from Step 02, or add a new `flask seed-badges` command — guard against duplicates either way)
+2. **Seed the badge list** (extend the `flask seed-db` command from Step 02, or add a new `flask seed-badges` command). Seeding is **upsert-by-code**: insert any missing badge, and update the `name`/`description` of an existing badge whose wording has changed — in place, preserving its `id` (so earned `StudentBadge` rows are untouched). Re-running must never create duplicates. Badge `code`s are stable internal identifiers referenced by `check_and_award_badges()` in `app/gamification.py`; display-wording changes never rename a code, and the award rules do not change. Descriptions are written as unlock goals (imperative), because the same text is shown on locked badges on `/my-badges`.
 
    | code | name | description |
    |---|---|---|
-   | `ilk-adim` | İlk Adım | İlk quizini tamamladın |
-   | `mukemmel-skor` | Mükemmel Skor | Bir quizde tüm soruları doğru bildin |
-   | `hiz-ustasi` | Hız Ustası | Bir denemede 3 veya daha fazla hız bonusu kazandın |
-   | `azimli` | Azimli | Toplam 5 quiz tamamladın |
-   | `hayatta-kalan` | Hayatta Kalan | Hiç can kaybetmeden bir quizi bitirdin |
-   | `seviye-5` | Efsane | 500 deneyim puanı toplayarak en üst seviyeye ulaştın |
+   | `ilk-adim` | İlk Adım | İlk quiz denemeni tamamla. |
+   | `mukemmel-skor` | Tam İsabet | Bir quizdeki tüm soruları doğru cevapla. |
+   | `hiz-ustasi` | Şimşek Hızında | Aynı denemede en az 3 soruda hız bonusu kazanarak doğru cevapla. |
+   | `azimli` | Maratoncu | Toplam 5 quiz tamamla. |
+   | `hayatta-kalan` | Kayıpsız Zafer | Bir quizi hiç can kaybetmeden tamamla. |
+   | `seviye-5` | Zirvede Efsane | 500 deneyim puanına ulaşıp en üst seviye olan Efsane’ye yüksel. |
 
 3. **Badge rule evaluation** (new function, e.g. in `app/gamification.py`)
 
@@ -97,6 +97,7 @@
 ## Acceptance criteria
 
 - Seeding runs cleanly and populates exactly the 6 badges above, with no duplicates on a second run.
+- Re-running seeding after a badge's `name`/`description` in `BADGES` changes updates that row in place (same `id`) and leaves already-earned badges intact.
 - Completing a first-ever quiz awards `ilk-adim` and it appears in that attempt's `/finish` response.
 - Scoring 100% on a quiz awards `mukemmel-skor`; finishing with all 3 lives intact awards `hayatta-kalan`.
 - A badge is never awarded twice to the same student (verify by completing a qualifying action a second time — `new_badges` should be empty the second time).
