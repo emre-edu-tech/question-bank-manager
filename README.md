@@ -1,8 +1,12 @@
-# Question Bank Manager
+# Bilişim Kahramanları (Question Bank Manager)
 
-Small Flask app with a public quiz frontend (no login, nothing persisted)
-and a single-admin panel for Topics, Questions (4-option multiple choice,
-optional image) and hand-assembled Quizzes.
+Small Flask app presenting gamified ICT quizzes for middle-school students
+under the **Bilişim Kahramanları** brand: students sign in with a nickname
+and class code (no password), play quizzes with 3 lives, earn +10 XP per
+correct answer plus speed bonuses, collect badges and climb the leaderboard.
+Quiz attempts, XP and badges are persisted in the database. A single-admin
+panel manages Topics, Questions (4-option multiple choice, optional image)
+and hand-assembled Quizzes.
 
 ## Local setup
 

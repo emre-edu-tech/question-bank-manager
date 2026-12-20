@@ -238,3 +238,4 @@ Frontend is built before the admin panel so there's something visible and clicka
 15.5. `15.5-one-question-at-a-time.md` — quiz page restructured to show one question at a time with manual advance (structural prerequisite for Step 16's countdown; no backend change)
 16. `16-presentation-juice.md` — sounds, confetti and a full-screen level-up moment on the quiz page; the only API change is three added fields (`level_number`, `level_name`, `level_up`) on `POST /quizzes/<slug>/answer`
 17. `17-admin-student-management.md` — admin student list/detail, single delete, and idle-student cleanup with preview-and-confirm
+18. `18-branding-and-homepage-redesign.md` — brand rename to `Bilişim Kahramanları` (*Oyna, Seviye Atla, Efsane Ol!*), shield logo + hero mascot artwork, admin-aware `Yönetici Girişi` header/footer, and a full fair landing homepage (no route-map change — `GET /` already exists)

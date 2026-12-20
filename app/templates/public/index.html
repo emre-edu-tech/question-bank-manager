@@ -1,33 +1,156 @@
 {% extends "base.html" %}
 
-{% block title %}BilişimTest - Eğlenceli Quizler{% endblock %}
+{% block title %}Bilişim Kahramanları - Eğlenceli Quizler{% endblock %}
 
 {% block content %}
-<section class="text-center py-10 sm:py-16">
-    <p class="text-sm font-semibold uppercase tracking-widest text-blue-600">BilişimTest</p>
-    <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight">Oyna, Öğren,<br class="sm:hidden"> Kendini Test Et!</h1>
-    <p class="mt-4 max-w-xl mx-auto text-lg text-gray-600">Ortaokul öğrencileri için kısa ve eğlenceli bilişim quizleri. Bir quiz seç, soruları cevapla ve kaç doğru yaptığını hemen gör.</p>
-    <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <a href="{{ url_for('public.quiz_list') }}" class="w-full sm:w-auto inline-block rounded-xl bg-blue-600 px-8 py-4 text-lg font-bold text-white shadow hover:bg-blue-700">Quizlere Başla</a>
-        <span class="text-sm text-gray-500">Kayıt gerekmez, sonuçlar saklanmaz.</span>
+<section class="rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-violet-600 text-white shadow-lg">
+    <div class="grid gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-widest text-amber-200">BİLİŞİM KAHRAMANLARI • TÜBİTAK 4006</p>
+            <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold leading-tight">Oyna, Seviye Atla, Efsane Ol!</h1>
+            <p class="mt-4 text-lg text-blue-100">Bilişim konularını eğlenceli quizlerle öğren: 3 canın var, doğru cevapla XP kazan, hız bonusunu kap, rozetleri topla ve liderlik tablosunda zirveye çık.</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <a href="{{ url_for('public.identify_student') }}" class="inline-block rounded-xl bg-amber-400 px-8 py-4 text-center text-lg font-bold text-gray-900 shadow hover:bg-amber-300">🎮 Oyuna Başla</a>
+                <a href="{{ url_for('public.quiz_list') }}" class="inline-block rounded-xl border-2 border-white px-8 py-4 text-center text-lg font-bold text-white hover:bg-white hover:text-blue-700">Quizlere Göz At</a>
+                <a href="{{ url_for('public.leaderboard') }}" class="text-sm font-bold text-white underline underline-offset-4 hover:text-amber-200">🏆 Liderlik Tablosu</a>
+            </div>
+            <p class="mt-3 text-sm text-blue-100">Takma adınla hemen başla — şifre gerekmez.</p>
+            <div class="mt-6 flex flex-wrap gap-2">
+                <span class="rounded-full bg-white/20 px-3 py-1 text-sm font-bold">❤️ 3 Can</span>
+                <span class="rounded-full bg-white/20 px-3 py-1 text-sm font-bold">⚡ Hız Bonusu</span>
+                <span class="rounded-full bg-white/20 px-3 py-1 text-sm font-bold">⭐ XP ve Seviye</span>
+                <span class="rounded-full bg-white/20 px-3 py-1 text-sm font-bold">🏅 Rozetler</span>
+            </div>
+        </div>
+        <div class="relative">
+            <span class="absolute left-2 top-4 z-10 hidden items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-sm font-bold text-gray-900 shadow sm:flex">+10 XP ⚡</span>
+            <span class="absolute right-2 top-40 z-10 hidden items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-bold text-gray-900 shadow sm:flex">🏅 İlk Adım</span>
+            <img src="{{ url_for('static', filename='img/hero-mascot.svg') }}" alt="Göğsünde kod simgesi olan, anteninde altın yıldız taşıyan kahraman robot maskotu" class="mx-auto w-full max-w-sm">
+            <div class="mt-6 rounded-2xl bg-white p-5 text-gray-900 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-bold uppercase tracking-widest text-blue-600">Örnek Soru</p>
+                    <p>❤️❤️❤️</p>
+                </div>
+                <p class="mt-3 text-lg font-bold">Hangisi bir girdi birimidir?</p>
+                <div class="mt-3 flex items-center gap-2 rounded-xl border-2 border-gray-200 px-4 py-2">
+                    <span class="font-bold">A</span><span>Monitör</span>
+                </div>
+                <div class="mt-2 flex items-center gap-2 rounded-xl border-2 border-green-500 bg-green-50 px-4 py-2">
+                    <span class="font-bold">B</span><span>Klavye</span><span class="ml-auto font-bold text-green-600">✓</span>
+                </div>
+                <div class="mt-4 flex items-center justify-between text-sm">
+                    <span class="font-bold">Seviye 1 — Çaylak</span>
+                    <span class="text-gray-500">30 XP</span>
+                </div>
+                <div class="mt-2 bg-gray-200 rounded-full h-3 w-full">
+                    <div class="h-3 rounded-full bg-amber-400" style="width: 30%"></div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="mt-6 grid gap-4 sm:grid-cols-3">
-    <div class="rounded-2xl bg-white p-6 shadow">
-        <p class="text-2xl">📝</p>
-        <h2 class="mt-2 text-lg font-bold text-gray-900">Quizini seç</h2>
-        <p class="mt-1 text-gray-600">Listeden ilgini çeken bir quiz aç.</p>
+<section class="mt-10">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Nasıl Oynanır?</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">👤</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">1. Takma adını yaz</h3>
+            <p class="mt-1 text-gray-600">Şifresiz: takma adın ve sınıf kodun yeterli.</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">👆</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">2. Soruyu cevapla</h3>
+            <p class="mt-1 text-gray-600">Bir şıkka dokun, cevabın anında kontrol edilsin. Her soru 20 saniye!</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">⭐</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">3. XP kazan</h3>
+            <p class="mt-1 text-gray-600">Doğru cevap +10 XP. Hızlıysan ekstra hız bonusu!</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">🏆</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">4. Seviye atla</h3>
+            <p class="mt-1 text-gray-600">Çaylak'tan Efsane'ye yüksel, rozetleri ve liderlik sırasını kap.</p>
+        </div>
     </div>
-    <div class="rounded-2xl bg-white p-6 shadow">
-        <p class="text-2xl">👆</p>
-        <h2 class="mt-2 text-lg font-bold text-gray-900">Cevapla</h2>
-        <p class="mt-1 text-gray-600">Her soruda dört seçenekten birine dokun.</p>
+</section>
+
+<section class="mt-10">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Oyun Özellikleri</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">❤️</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">3 Canın Var</h3>
+            <p class="mt-1 text-gray-600">Yanlış cevap bir canını götürür. Canların biterse oyun biter — dikkatli oyna!</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">⚡</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">Hız Bonusu</h3>
+            <p class="mt-1 text-gray-600">10 saniye içinde doğru cevapla +5 XP, 20 saniye içinde doğru cevapla +2 XP ekstra kazan!</p>
+        </div>
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">🎚️</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">5 Seviye</h3>
+            <p class="mt-1 text-gray-600">Çaylak (0 XP) → Kaşif (50 XP) → Uzman (150 XP) → Usta (300 XP) → Efsane (500 XP)</p>
+            <ul class="mt-3 space-y-2 text-sm">
+                <li>
+                    <div class="flex items-center justify-between"><span class="font-bold text-gray-700">Seviye 1 — Çaylak</span><span class="text-gray-500">0 XP</span></div>
+                    <div class="mt-1 bg-gray-200 rounded-full h-2 w-full"><div class="h-2 rounded-full bg-blue-600" style="width: 2%"></div></div>
+                </li>
+                <li>
+                    <div class="flex items-center justify-between"><span class="font-bold text-gray-700">Seviye 2 — Kaşif</span><span class="text-gray-500">50 XP</span></div>
+                    <div class="mt-1 bg-gray-200 rounded-full h-2 w-full"><div class="h-2 rounded-full bg-blue-600" style="width: 10%"></div></div>
+                </li>
+                <li>
+                    <div class="flex items-center justify-between"><span class="font-bold text-gray-700">Seviye 3 — Uzman</span><span class="text-gray-500">150 XP</span></div>
+                    <div class="mt-1 bg-gray-200 rounded-full h-2 w-full"><div class="h-2 rounded-full bg-blue-600" style="width: 30%"></div></div>
+                </li>
+                <li>
+                    <div class="flex items-center justify-between"><span class="font-bold text-gray-700">Seviye 4 — Usta</span><span class="text-gray-500">300 XP</span></div>
+                    <div class="mt-1 bg-gray-200 rounded-full h-2 w-full"><div class="h-2 rounded-full bg-blue-600" style="width: 60%"></div></div>
+                </li>
+                <li>
+                    <div class="flex items-center justify-between"><span class="font-bold text-gray-700">Seviye 5 — Efsane</span><span class="text-gray-500">500 XP</span></div>
+                    <div class="mt-1 bg-gray-200 rounded-full h-2 w-full"><div class="h-2 rounded-full bg-amber-400" style="width: 100%"></div></div>
+                </li>
+            </ul>
+        </div>
+        <div class="rounded-2xl bg-white p-6 shadow">
+            <p class="text-3xl">🏅</p>
+            <h3 class="mt-2 text-lg font-bold text-gray-900">Rozetler</h3>
+            <p class="mt-1 text-gray-600">Quizlerde başarılar kazandıkça rozetler topla:</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-900">İlk Adım</span>
+                <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-900">Tam İsabet</span>
+                <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-900">Şimşek Hızında</span>
+                <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-900">Maratoncu</span>
+                <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-900">Kayıpsız Zafer</span>
+                <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm font-bold text-yellow-900">Zirvede Efsane</span>
+            </div>
+        </div>
     </div>
-    <div class="rounded-2xl bg-white p-6 shadow">
-        <p class="text-2xl">🎉</p>
-        <h2 class="mt-2 text-lg font-bold text-gray-900">Sonucunu gör</h2>
-        <p class="mt-1 text-gray-600">Puanını ve doğru cevapları anında öğren.</p>
+</section>
+
+{% if quizzes_preview %}
+<section class="mt-10">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Öne Çıkan Quizler</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for quiz in quizzes_preview %}
+        <a href="{{ url_for('public.quiz_detail', slug=quiz.slug) }}" class="block rounded-2xl bg-white p-6 shadow hover:shadow-lg border-2 border-transparent hover:border-blue-300">
+            <h3 class="text-xl font-bold text-gray-900">{{ quiz.title }}</h3>
+            <p class="mt-1 text-sm text-gray-500">{{ quiz.quiz_questions|length }} soru</p>
+            <span class="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white">Teste Başla →</span>
+        </a>
+        {% endfor %}
     </div>
+    <p class="mt-4 text-right"><a href="{{ url_for('public.quiz_list') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Tüm Quizler →</a></p>
+</section>
+{% endif %}
+
+<section class="mt-10 rounded-2xl bg-white p-6 sm:p-8 shadow">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Bu Proje Nedir?</h2>
+    <p class="mt-3 text-gray-600">Bu proje, TÜBİTAK 4006 “Oyun ve Oyunlaştırma” projesi kapsamında geliştirildi: ortaokul bilişim konuları, oyunlaştırılmış quizlerle eğlenceli hâle getirildi. Öğrenciler soruları cevaplarken anında geri bildirim ve açıklamalar alır, konu ilerlemelerini Konu İlerlemem sayfasından takip eder; XP, rozetler ve liderlik tablosu onları motive eder. Öğretmenler soruları ve quizleri yönetim panelinden hazırlar.</p>
+    <p class="mt-3 text-sm text-gray-500">Öğretmenseniz soruları hazırlamak için sayfanın üstündeki <span class="font-bold text-gray-700">Yönetici Girişi</span> düğmesini kullanabilirsiniz.</p>
 </section>
 {% endblock %}

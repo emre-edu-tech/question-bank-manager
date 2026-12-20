@@ -39,7 +39,10 @@ def student_required(view):
 
 @bp.route("/")
 def index():
-    return render_template("public/index.html")
+    quizzes_preview = (
+        Quiz.query.order_by(Quiz.created_at.desc(), Quiz.id.desc()).limit(3).all()
+    )
+    return render_template("public/index.html", quizzes_preview=quizzes_preview)
 
 
 @bp.route("/quizzes")

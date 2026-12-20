@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BilişimTest logosu">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bilişim Kahramanları logosu">
   <defs>
-    <linearGradient id="bt-bg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bk-shield" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#2563eb"/>
       <stop offset="1" stop-color="#7c3aed"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bt-bg)"/>
-  <path d="M22 10 h13 l9 9 v35 h-22 z" fill="#ffffff"/>
-  <path d="M35 10 v9 h9 z" fill="#bfdbfe"/>
-  <path d="M26 30 h12 M26 36 h12 M26 42 h8" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 7 L51 13 V30 C51 44 43 53 32 58 C21 53 13 44 13 30 V13 Z" fill="url(#bk-shield)"/>
+  <path d="M24 25 L17 32 L24 39" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 24 L28 40" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M41 25 L48 32 L41 39" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="51,2 53.2,7.9 59.6,8.2 54.6,12.2 56.3,18.3 51,14.8 45.7,18.3 47.4,12.2 42.4,8.2 48.8,7.9" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>

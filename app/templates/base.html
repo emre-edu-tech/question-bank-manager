@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}BilişimTest - Ortaokul Bilişim Quizleri{% endblock %}</title>
+    <title>{% block title %}Bilişim Kahramanları - Ortaokul Bilişim Quizleri{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
 </head>
 <body class="bg-gray-100 min-h-screen">
     <header class="bg-white shadow">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-            <a href="{{ url_for('public.index') }}" class="flex items-center gap-2 text-xl font-bold text-gray-900">
-                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="BilişimTest logosu" class="h-8 w-8">
-                <span>BilişimTest</span>
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <a href="{{ url_for('public.index') }}" class="flex items-center gap-2 text-base sm:text-xl font-bold text-gray-900">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Bilişim Kahramanları logosu" class="h-8 w-8 sm:h-10 sm:w-10">
+                <span>Bilişim <span class="text-blue-600">Kahramanları</span></span>
             </a>
-            <nav class="flex items-center gap-4">
+            <nav class="flex flex-wrap items-center gap-4">
                 <a href="{{ url_for('public.quiz_list') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Quizler</a>
                 <a href="{{ url_for('public.leaderboard') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Liderlik Tablosu</a>
                 {% if session.get('student_id') %}
@@ -22,6 +22,12 @@
                 <a href="{{ url_for('public.profile') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Konu İlerlemem</a>
                 <a href="{{ url_for('public.my_badges') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Rozetlerim</a>
                 <a href="{{ url_for('public.exit_student') }}" title="Çıkış yap, sıradaki öğrenci giriş yapabilsin" class="rounded-xl bg-gray-100 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-200">👋 Çıkış</a>
+                {% endif %}
+                {% if session.get('is_admin') %}
+                <a href="{{ url_for('admin.dashboard') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Yönetim Paneli</a>
+                <a href="{{ url_for('auth.logout') }}" class="rounded-xl bg-gray-100 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-200">Yönetici Çıkışı</a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="rounded-xl border-2 border-gray-800 px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-800 hover:text-white">🔐 Yönetici Girişi</a>
                 {% endif %}
             </nav>
         </div>
@@ -32,6 +38,26 @@
         <p class="mt-2 text-gray-600">The question bank is being set up. Check back later.</p>
         {% endblock %}
     </main>
+    <footer class="border-t bg-white">
+        <div class="max-w-6xl mx-auto px-4 py-6">
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4">
+                <a href="{{ url_for('public.index') }}" class="flex items-center gap-2 text-sm font-bold text-gray-900">
+                    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Bilişim Kahramanları logosu" class="h-8 w-8">
+                    <span>Bilişim <span class="text-blue-600">Kahramanları</span></span>
+                </a>
+                <nav class="flex flex-wrap items-center justify-center gap-4">
+                    <a href="{{ url_for('public.quiz_list') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Quizler</a>
+                    <a href="{{ url_for('public.leaderboard') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Liderlik Tablosu</a>
+                    {% if session.get('is_admin') %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">Yönetim Paneli</a>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="rounded-xl border-2 border-gray-800 px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-800 hover:text-white">🔐 Yönetici Girişi</a>
+                    {% endif %}
+                </nav>
+            </div>
+            <p class="mt-4 text-center text-sm text-gray-500">TÜBİTAK 4006 — Oyun ve Oyunlaştırma projesi</p>
+        </div>
+    </footer>
     {% block scripts %}{% endblock %}
 </body>
 </html>
